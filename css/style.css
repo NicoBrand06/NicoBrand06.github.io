@@ -1,0 +1,142 @@
+/* Pocket Arcade hub.
+   ONE PIXEL SCALE: --p is the size of one game pixel in CSS px (3 on small phones, 4 elsewhere).
+   Borders, shadows, gaps, the background canvas and the game previews are all whole multiples of it.
+   Palette is Paper Plane's dusk set. Font is Press Start 2P (same as Paper Plane). */
+:root{
+  --ink:#120b22; --night:#1d1236; --deep:#2e1a4f; --purple:#4a2a6b; --plum:#74306f;
+  --rose:#d9577a; --orange:#f7b267; --gold:#ffd581; --cream:#fff3dc;
+  --teal:#2c7a7b; --mint:#7fd6c2; --violet:#a68ad6; --slate:#5b5470;
+  --font:'Press Start 2P', ui-monospace, Menlo, Consolas, monospace;
+  --p:4px;
+}
+@media (max-width:399px){ :root{ --p:3px } }
+
+*{ box-sizing:border-box; margin:0; padding:0 }
+html{ background:var(--ink); -webkit-text-size-adjust:100% }
+body{
+  min-height:100vh; font-family:var(--font); font-size:12px; line-height:2; color:var(--cream);
+  padding:calc(6*var(--p)) calc(4*var(--p)) max(calc(6*var(--p)), env(safe-area-inset-bottom));
+  overflow-x:hidden;
+}
+#sky{ position:fixed; left:0; top:0; z-index:-1; image-rendering:pixelated; image-rendering:crisp-edges }
+.sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap }
+a{ color:var(--gold) }
+:focus-visible{ outline:var(--p) solid var(--gold); outline-offset:calc(2*var(--p)) }
+
+/* ---------- header ---------- */
+.top{ text-align:center; padding:calc(6*var(--p)) 0 calc(8*var(--p)) }
+.title{
+  font-weight:normal; font-size:32px; line-height:1.5; letter-spacing:0; color:var(--cream);
+  text-shadow:var(--p) var(--p) 0 var(--rose), calc(2*var(--p)) calc(2*var(--p)) 0 var(--ink);
+}
+.title span{ display:block }
+@media (min-width:640px){ .title{ font-size:48px } .title span{ display:inline } }
+@media (min-width:1100px){ .title{ font-size:64px } }
+.tagline{ margin:calc(4*var(--p)) auto 0; max-width:34em; color:var(--mint); text-shadow:var(--p) var(--p) 0 var(--ink) }
+
+.wallet{
+  display:inline-grid; grid-template-columns:auto 1fr; column-gap:calc(3*var(--p)); align-items:center;
+  margin-top:calc(6*var(--p)); padding:calc(2*var(--p)) calc(4*var(--p)); text-align:left;
+  background:var(--ink); max-width:100%;
+  box-shadow:0 calc(-1*var(--p)) 0 var(--gold), 0 var(--p) 0 var(--gold), calc(-1*var(--p)) 0 0 var(--gold), var(--p) 0 0 var(--gold);
+}
+.wallet[hidden]{ display:none }
+.wallet .coin{ width:calc(8*var(--p)); height:calc(8*var(--p)); grid-row:span 2 }
+.wallet strong{ font-weight:normal; color:var(--gold) }
+.wallet-note{ color:var(--violet); font-size:8px; line-height:2 }
+
+/* ---------- cabinets ---------- */
+.games{
+  --cabw:calc(88*var(--p));
+  display:grid; grid-template-columns:repeat(auto-fit, var(--cabw)); justify-content:center;
+  gap:calc(10*var(--p)) calc(8*var(--p));
+}
+.cab{
+  display:flex; flex-direction:column; width:var(--cabw); margin:var(--p);
+  background:var(--deep);
+  /* pixel border with notched corners, plus a solid drop shadow */
+  box-shadow:
+    0 calc(-1*var(--p)) 0 var(--ink), 0 var(--p) 0 var(--ink),
+    calc(-1*var(--p)) 0 0 var(--ink), var(--p) 0 0 var(--ink),
+    calc(2*var(--p)) calc(3*var(--p)) 0 var(--ink);
+  --lit:var(--rose); --litdark:var(--plum);
+}
+.cab--golf{ --lit:var(--teal); --litdark:#1d5455 }
+.cab--soon{ --lit:var(--slate); --litdark:#3d3850; background:#2a2438 }
+
+.marquee{
+  font-weight:normal; font-size:16px; line-height:1.5; text-align:center; color:var(--cream);
+  padding:calc(4*var(--p)) calc(3*var(--p)) calc(3*var(--p));
+  background:var(--lit);
+  box-shadow:inset 0 var(--p) 0 rgba(255,243,220,.35), inset 0 calc(-1*var(--p)) 0 var(--litdark);
+  text-shadow:var(--p) var(--p) 0 var(--ink);
+}
+.bezel{
+  position:relative; align-self:center; margin-top:calc(4*var(--p));
+  padding:calc(2*var(--p)); background:var(--ink);
+}
+.screen{
+  display:block; width:calc(80*var(--p)); height:calc(48*var(--p));
+  image-rendering:pixelated; image-rendering:crisp-edges;
+}
+/* faint scanlines, one every 2 game pixels */
+.bezel::after{
+  content:""; position:absolute; inset:calc(2*var(--p)); pointer-events:none;
+  background:repeating-linear-gradient(to bottom, transparent 0 var(--p), rgba(18,11,34,.22) var(--p) calc(2*var(--p)));
+}
+.hook{ padding:calc(4*var(--p)) calc(4*var(--p)) calc(3*var(--p)); flex:1 }
+
+.stats{
+  margin:0 calc(4*var(--p)); padding:calc(2*var(--p)) calc(3*var(--p));
+  background:var(--ink); min-height:calc(20*var(--p));
+  display:flex; flex-direction:column; justify-content:center;
+}
+.stats dl{ display:grid; grid-template-columns:1fr auto; column-gap:calc(3*var(--p)) }
+.stats dt{ color:var(--violet) }
+.stats dd{ color:var(--gold); text-align:right }
+.stats .empty{ color:var(--violet); text-align:center }
+
+.play{
+  display:flex; align-items:center; justify-content:center; gap:calc(3*var(--p));
+  margin:calc(5*var(--p)) calc(4*var(--p)) calc(5*var(--p));
+  padding:calc(4*var(--p)) 0 calc(5*var(--p));
+  font-size:24px; line-height:1; text-decoration:none; color:var(--ink);
+  background:var(--gold);
+  box-shadow:
+    0 calc(-1*var(--p)) 0 var(--ink), 0 var(--p) 0 var(--ink),
+    calc(-1*var(--p)) 0 0 var(--ink), var(--p) 0 0 var(--ink),
+    inset 0 calc(-1*var(--p)) 0 var(--orange), inset 0 var(--p) 0 var(--cream);
+  touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+}
+a.play:hover{ background:#ffe4a6 }
+a.play:active{ transform:translateY(var(--p)); box-shadow:
+    0 calc(-1*var(--p)) 0 var(--ink), 0 var(--p) 0 var(--ink),
+    calc(-1*var(--p)) 0 0 var(--ink), var(--p) 0 0 var(--ink),
+    inset 0 var(--p) 0 var(--orange) }
+.play--locked{ background:#3d3850; color:#8d86a3; cursor:not-allowed;
+  box-shadow:0 calc(-1*var(--p)) 0 var(--ink), 0 var(--p) 0 var(--ink), calc(-1*var(--p)) 0 0 var(--ink), var(--p) 0 0 var(--ink) }
+.lock{ width:calc(7*var(--p)); height:calc(8*var(--p)) }
+.cab--soon .screen{ filter:grayscale(1) brightness(.8) }
+.cab--soon .marquee{ color:#c9c3d8 }
+.cab--soon .hook{ color:#b9b2cc }
+
+/* power-on: the one load moment. Each screen switches on like a CRT, one after another */
+@media (prefers-reduced-motion:no-preference){
+  .screen{ animation:power .5s steps(6) both }
+  .cab:nth-child(2) .screen{ animation-delay:.15s }
+  .cab:nth-child(3) .screen{ animation-delay:.3s }
+}
+@keyframes power{
+  0%{ transform:scale(1,.02); filter:brightness(3) }
+  50%{ transform:scale(1,.08); filter:brightness(2) }
+  100%{ transform:none; filter:none }
+}
+.cab--soon .screen{ animation-name:power-soon }
+@keyframes power-soon{
+  0%{ transform:scale(1,.02); filter:grayscale(1) brightness(2) }
+  100%{ transform:none; filter:grayscale(1) brightness(.8) }
+}
+
+/* ---------- footer ---------- */
+.foot{ margin-top:calc(14*var(--p)); text-align:center; color:var(--violet); text-shadow:var(--p) var(--p) 0 var(--ink) }
+.foot p + p{ margin-top:calc(2*var(--p)) }

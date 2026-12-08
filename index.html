@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pocket Arcade</title>
+<meta name="description" content="Quick retro pixel games for your phone or laptop. Pick one and play between classes.">
+<meta name="theme-color" content="#120b22">
+<link rel="canonical" href="https://nicobrand06.github.io/">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pocket Arcade">
+<meta property="og:title" content="Pocket Arcade">
+<meta property="og:description" content="Quick retro pixel games for your phone or laptop. Pick one and play between classes.">
+<meta property="og:url" content="https://nicobrand06.github.io/">
+<meta property="og:image" content="https://nicobrand06.github.io/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pocket Arcade, a pixel art game arcade">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Pocket Arcade">
+<meta name="twitter:description" content="Quick retro pixel games for your phone or laptop. Pick one and play between classes.">
+<meta name="twitter:image" content="https://nicobrand06.github.io/og.png">
+
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<header class="top">
+  <h1 class="title"><span>POCKET</span> <span>ARCADE</span></h1>
+  <p class="tagline">Quick pixel games for your phone or laptop. Pick one and play.</p>
+  <div class="wallet" id="wallet" hidden>
+    <svg class="coin" viewBox="0 0 8 8" aria-hidden="true" shape-rendering="crispEdges">
+      <path fill="#120b22" d="M2 0h4v1h1v1h1v4h-1v1h-1v1h-4v-1h-1v-1h-1v-4h1v-1h1z"/>
+      <path fill="#ffd581" d="M2 1h4v1h1v4h-1v1h-4v-1h-1v-4h1z"/>
+      <path fill="#f7b267" d="M5 2h1v4h-1zM2 6h3v1h-3z"/>
+      <path fill="#fff3dc" d="M2 2h1v2h-1z"/>
+    </svg>
+    <p><strong id="walletCoins">0</strong> coins in your arcade wallet</p>
+    <p class="wallet-note">Pocket Tour adds to it. Paper Plane keeps its own coins for now.</p>
+  </div>
+</header>
+
+<main class="games" aria-label="Games">
+  <article class="cab cab--plane">
+    <h2 class="marquee">Paper Plane</h2>
+    <div class="bezel"><canvas class="screen" data-scene="plane" width="80" height="48" role="img" aria-label="Preview: a paper plane gliding over dusk hills past birds and coins"></canvas></div>
+    <p class="hook">Fly as far as you dare. Dodge birds, grab power-ups, unlock planes.</p>
+    <div class="stats" data-stats="paperplane"><p class="empty">Not played yet</p></div>
+    <a class="play" href="https://nicobrand06.github.io/paper-plane/">PLAY<span class="sr"> Paper Plane</span></a>
+  </article>
+
+  <article class="cab cab--golf">
+    <h2 class="marquee">Pocket Tour</h2>
+    <div class="bezel"><canvas class="screen" data-scene="golf" width="80" height="48" role="img" aria-label="Preview: a golfer hits a drive down a seaside fairway onto the green"></canvas></div>
+    <p class="hook">Retro golf with a real swing. 3 holes in 3 minutes.</p>
+    <div class="stats" data-stats="pockettour"><p class="empty">Not played yet</p></div>
+    <a class="play" href="https://nicobrand06.github.io/pocket-golf/">PLAY<span class="sr"> Pocket Tour</span></a>
+  </article>
+
+  <article class="cab cab--soon">
+    <h2 class="marquee">Skydive</h2>
+    <div class="bezel"><canvas class="screen" data-scene="skydive" width="80" height="48" role="img" aria-label="Locked preview: a skydiver falling through rings"></canvas></div>
+    <p class="hook">Fall through the rings and pull the chute as late as you dare.</p>
+    <div class="stats"><p class="empty">Coming soon</p></div>
+    <span class="play play--locked" aria-disabled="true">
+      <svg class="lock" viewBox="0 0 7 8" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" fill-rule="evenodd" d="M2 0h3v1h1v2h1v5h-7v-5h1v-2h1zM2 1v2h3v-2zM3 4v2h1v-2z"/></svg>
+      LOCKED
+    </span>
+  </article>
+</main>
+
+<footer class="foot">
+  <p>Built by Nico Brand with Claude Code</p>
+  <p>Source code: <a href="https://github.com/NicoBrand06/paper-plane">Paper Plane</a> and <a href="https://github.com/NicoBrand06/pocket-golf">Pocket Tour</a></p>
+</footer>
+
+<script src="js/hub.js"></script>
+</body>
+</html>
