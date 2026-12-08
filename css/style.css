@@ -62,6 +62,7 @@ a{ color:var(--gold) }
   --lit:var(--rose); --litdark:var(--plum);
 }
 .cab--golf{ --lit:var(--teal); --litdark:#1d5455 }
+.cab--drive{ --lit:var(--orange); --litdark:#8a4a2a }
 .cab--soon{ --lit:var(--slate); --litdark:#3d3850; background:#2a2438 }
 
 .marquee{

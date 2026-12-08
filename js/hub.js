@@ -13,6 +13,7 @@
   const DEMO_SAVES = {
     'paperplane.save': { v: 2, best: 1873, coins: 640, stars: 9, runs: 42, lvl: 7 },
     'arcade_pockettour': { stats: { rounds: 12, holes: 36, longestDrive: 268, bestToPar: -1 } },
+    'arcade_pocketdrive': { stats: { runs: 9, topMph: 164 }, best: { drift: { lot: 18420 }, highway: { dist: 3120 } } },
     'arcade_wallet': { version: 1, coins: 1240 },
   };
   function readSave(key) {
@@ -51,6 +52,20 @@
     if (drive > 0) rows.push(['Long drive', fmt(drive) + ' y']);
     return rows.length ? rows : null;
   }
+  // Pocket Drive: defaults() in ~/Desktop/pocket-drive/game.js (stats.runs, stats.topMph, best.drift{map}, best.highway.dist m)
+  function pocketDriveStats() {
+    const s = readSave('arcade_pocketdrive'); const st = s && s.stats, b = s && s.best;
+    if (!st || typeof st !== 'object' || !(num(st.runs) > 0)) return null;
+    const rows = [];
+    const drifts = b && b.drift && typeof b.drift === 'object' ? Object.values(b.drift).map(num).filter(v => v > 0) : [];
+    if (drifts.length) rows.push(['Best drift', fmt(Math.max(...drifts))]);
+    const km = b && b.highway && num(b.highway.dist);
+    if (km > 0) rows.push(['Highway', (km / 1000).toFixed(2) + ' km']);
+    const top = num(st.topMph);
+    if (top > 0) rows.push(['Top speed', fmt(top) + ' mph']);
+    if (!rows.length) rows.push(['Runs', fmt(st.runs)]);
+    return rows;
+  }
   function walletCoins() {
     const w = readSave('arcade_wallet'); const c = w && num(w.coins);
     return c !== null && c >= 0 ? c : null;
@@ -75,6 +90,7 @@
   function refreshStats() {
     safely(() => showStats(document.querySelector('[data-stats="paperplane"]'), safely(paperPlaneStats)));
     safely(() => showStats(document.querySelector('[data-stats="pockettour"]'), safely(pocketTourStats)));
+    safely(() => showStats(document.querySelector('[data-stats="pocketdrive"]'), safely(pocketDriveStats)));
     safely(() => {
       const c = walletCoins();
       document.getElementById('wallet').hidden = c === null;
@@ -211,30 +227,46 @@
     rect(g, bx, by - 1, 2, 2, '#ffffff');
   }
 
-  // ================================================================ PREVIEW: SKYDIVE (locked)
-  const DIVER = ['a..hh..a', '.aabbaa.', '...bb...', '..l..l..', '.l....l.'];
-  function ring(g, cx, cy, rx, ry, c) {
-    g.fillStyle = c;
-    for (let a = 0; a < 64; a++) { const r = a / 64 * Math.PI * 2; g.fillRect(Math.round(cx + Math.cos(r) * rx), Math.round(cy + Math.sin(r) * ry), 1, 1); }
-  }
-  function sceneSkydive(g, t) {
-    bands(g, W, H, [[0, '#3a6cc4'], [16, '#5b94de'], [32, '#8cc0ef']]);
-    for (let i = 0; i < 4; i++) {                      // clouds rise past while you fall
-      const y = 52 - wrap(t * 9 + i * 16, 64), x = (i * 23) % 70 - 4;
-      rect(g, x, y, 14, 2, '#ffffff'); rect(g, x + 3, y - 1, 7, 1, '#ffffff');
+  // ================================================================ PREVIEW: POCKET DRIVE
+  // top-down lot at dusk: a car drifts a loop around two cones, leaving tire marks and smoke
+  const CAR = ['.kwwk.', 'krrrrk', 'krrrrk', 'kgggg.', 'kggggk', 'krrrrk', 'krrrrk', 'krrrrk', 'kttttk'];   // 6 x 9, nose up
+  function carAt(g, cx, cy, th) {                     // inverse-mapped rotation: every screen pixel samples the sprite
+    const pal = { k: '#120b22', w: '#fff3dc', r: '#f7b267', g: '#2e1a4f', t: '#d9577a' };
+    const c = Math.cos(th), s = Math.sin(th);
+    cx = Math.round(cx); cy = Math.round(cy);
+    for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) {
+      const sx = Math.round(dx * c + dy * s + 2.5), sy = Math.round(-dx * s + dy * c + 4);
+      const row = CAR[sy]; const k = row && row[sx];
+      if (!k || k === '.') continue;
+      g.fillStyle = pal[k]; g.fillRect(cx + dx, cy + dy, 1, 1);
     }
-    const ry = 52 - wrap(t * 12, 64);
-    ring(g, 40, ry, 8, 2, '#ffd581');
-    sprite(g, DIVER, 36 + Math.round(Math.sin(t * 1.3) * 2), 4 + Math.round(Math.sin(t * 2.1)), { a: '#f2b48a', h: '#2e1a4f', b: '#d9577a', l: '#1d1236' }, '#120b22');
-    // lock plate
-    const ly = 6;                                     // lock plate sits below the diver
-    rect(g, 29, 13 + ly, 22, 22, '#120b22'); rect(g, 30, 14 + ly, 20, 20, '#2e1a4f');
-    rect(g, 36, 17 + ly, 8, 2, '#c7c2d6'); rect(g, 35, 18 + ly, 2, 5, '#c7c2d6'); rect(g, 43, 18 + ly, 2, 5, '#c7c2d6');
-    rect(g, 34, 22 + ly, 12, 9, '#ffd581'); rect(g, 34, 30 + ly, 12, 1, '#f7b267');
-    rect(g, 39, 24 + ly, 2, 2, '#120b22'); rect(g, 39, 26 + ly, 1, 2, '#120b22');
+  }
+  const loopPos = u => [40 + Math.sin(u * 2) * 22, 26 + Math.sin(u) * 12];   // figure-eight
+  function sceneDrive(g, t) {
+    rect(g, 0, 0, W, H, '#3b3550');                   // asphalt
+    for (let i = 0; i < 40; i++) rect(g, (i * 37) % W, (i * 23) % H, 1, 1, i % 3 ? '#433c5a' : '#332d46');
+    rect(g, 0, 2, W, 1, '#fff3dc');                    // parking lines
+    for (let x = 4; x < W; x += 9) rect(g, x, 2, 1, 5, '#fff3dc');
+    rect(g, 0, 44, W, 1, '#ffd581');
+    for (const [x, y] of [[18, 26], [62, 26]]) { rect(g, x - 1, y - 1, 3, 2, '#f7b267'); rect(g, x, y - 2, 1, 1, '#fff3dc'); }
+    const u = t * 1.1;
+    for (let k = 40; k > 0; k--) {                    // fading tire marks along the path
+      const [x, y] = loopPos(u - k * 0.04);
+      if (k % 2) rect(g, x, y, 1, 1, k > 26 ? '#363049' : '#251f36');
+    }
+    for (let k = 16; k > 4; k -= 3) {                 // smoke puffs behind
+      const [x, y] = loopPos(u - k * 0.05), r = 1 + (k >> 3);
+      g.fillStyle = k > 8 ? '#6b6585' : '#9d97b5';
+      for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++)
+        if (dx * dx + dy * dy <= r * r && ((dx + dy + k) & 1)) g.fillRect(Math.round(x + dx), Math.round(y + dy), 1, 1);
+    }
+    const [x, y] = loopPos(u), [x2, y2] = loopPos(u + 0.02);
+    const head = Math.atan2(y2 - y, x2 - x);
+    const slide = Math.sign(Math.cos(u)) * 0.55;       // nose points into the turn
+    carAt(g, x, y, Math.round((head + Math.PI / 2 + slide) / (Math.PI / 8)) * (Math.PI / 8));
   }
 
-  const SCENES = { plane: scenePlane, golf: sceneGolf, skydive: sceneSkydive };
+  const SCENES = { plane: scenePlane, golf: sceneGolf, drive: sceneDrive };
   const screens = [...document.querySelectorAll('canvas.screen')].map(c => {
     const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
     return { c, g, draw: SCENES[c.dataset.scene], on: true };
